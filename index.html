@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlgoVisualizer</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: radial-gradient(circle at top left, #0f2027, #203a43, #2c5364);
+      color: white;
+      overflow: hidden;
+    }
+
+    .container {
+      display: flex;
+      gap: 3rem;
+      backdrop-filter: blur(10px);
+      padding: 2rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 2rem;
+      width: 350px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    h2 {
+      color: #00f5d4;
+      margin-bottom: 1rem;
+    }
+
+    input, select, button {
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+      outline: none;
+      margin: 0.3rem;
+      font-size: 1rem;
+    }
+
+    input, select {
+      width: 60%;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+
+    input::placeholder {
+      color: #cfcfcf;
+    }
+
+    button {
+      background: linear-gradient(90deg, #007cf0, #00dfd8);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      height: 220px;
+      margin-top: 20px;
+      gap: 8px;
+    }
+
+    .bar-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .bar {
+      width: 20px;
+      background: linear-gradient(180deg, #00dfd8, #007cf0);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s ease;
+    }
+
+    .bar-label {
+      margin-top: 5px;
+      font-size: 0.8rem;
+      color: #e0e0e0;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    .feedback img {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+    }
+
+    .footer {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      font-size: 0.9rem;
+      color: #ccc;
+    }
+
+    .footer span {
+      color: #ff4d6d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h2>Sorting Visualizer</h2>
+      <input type="text" id="sortInput" placeholder="Enter numbers (e.g. 5,3,8,1)" />
+      <select id="sortAlgo">
+        <option value="bubble">Bubble Sort</option>
+        <option value="selection">Selection Sort</option>
+        <option value="insertion">Insertion Sort</option>
+      </select>
+      <button onclick="sortArray()">Sort</button>
+      <div class="bars" id="barsContainer"></div>
+    </div>
+
+    <div class="card">
+      <h2>Searching Visualizer</h2>
+      <input type="text" id="searchInput" placeholder="Enter numbers (e.g. 4,7,2,9)" />
+      <input type="text" id="searchValue" placeholder="Number to search" />
+      <button onclick="searchArray()">Search</button>
+      <div class="bars" id="searchBars"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with <span>❤️</span> by Abhijeet Singh
+  </div>
+
+  <script>
+    function renderBars(containerId, arr, highlightIndex = -1) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      const maxVal = Math.max(...arr);
+      arr.forEach((val, i) => {
+        const barContainer = document.createElement("div");
+        barContainer.className = "bar-container";
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = (val / maxVal) * 180 + "px";
+        if (i === highlightIndex) bar.style.background = "orange";
+
+        const label = document.createElement("div");
+        label.className = "bar-label";
+        label.textContent = val;
+
+        barContainer.appendChild(bar);
+        barContainer.appendChild(label);
+        container.appendChild(barContainer);
+      });
+    }
+
+    function sortArray() {
+      const arr = document.getElementById("sortInput").value.split(",").map(Number);
+      const algo = document.getElementById("sortAlgo").value;
+      let sorted = [...arr];
+
+      if (algo === "bubble") {
+        for (let i = 0; i < sorted.length; i++) {
+          for (let j = 0; j < sorted.length - i - 1; j++) {
+            if (sorted[j] > sorted[j + 1]) {
+              [sorted[j], sorted[j + 1]] = [sorted[j + 1], sorted[j]];
+            }
+          }
+        }
+      } else if (algo === "selection") {
+        for (let i = 0; i < sorted.length; i++) {
+          let min = i;
+          for (let j = i + 1; j < sorted.length; j++) {
+            if (sorted[j] < sorted[min]) min = j;
+          }
+          [sorted[i], sorted[min]] = [sorted[min], sorted[i]];
+        }
+      } else if (algo === "insertion") {
+        for (let i = 1; i < sorted.length; i++) {
+          let key = sorted[i];
+          let j = i - 1;
+          while (j >= 0 && sorted[j] > key) {
+            sorted[j + 1] = sorted[j];
+            j--;
+          }
+          sorted[j + 1] = key;
+        }
+      }
+      renderBars("barsContainer", sorted);
+    }
+
+    function searchArray() {
+      const arr = document.getElementById("searchInput").value.split(",").map(Number);
+      const target = parseInt(document.getElementById("searchValue").value);
+      const feedback = document.getElementById("feedback");
+
+      let foundIndex = arr.indexOf(target);
+      renderBars("searchBars", arr, foundIndex);
+
+      if (isNaN(target) || arr.length === 0) {
+        feedback.innerHTML = `<p style="color:#ff4d6d;">Please enter valid numbers!</p>`;
+        return;
+      }
+
+      if (foundIndex !== -1) {
+        feedback.innerHTML = `
+          <img src="https://media.giphy.com/media/111ebonMs90YLu/giphy.gif" alt="happy gif">
+          <p style="color:#00dfd8; font-weight:bold;">Yay! Number ${target} found 🎉</p>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <img src="https://media.giphy.com/media/l2JehQ2GitHGdVG9y/giphy.gif" alt="sad gif">
+          <p style="color:#ff4d6d; font-weight:bold;">Oops! Number ${target} not found 😢</p>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
